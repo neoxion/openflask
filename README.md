@@ -1,3 +1,31 @@
+# OpenClaw fork for [mlx-soloheaven](https://github.com/joongom/mlx-soloheaven)
+
+> This is a fork of [OpenClaw](https://github.com/openclaw/openclaw) with patches for local LLM serving via **mlx-soloheaven**.
+
+## Changes from upstream
+
+- **Instance UUID (`instanceId`)** — Each OpenClaw instance gets a unique `instanceId` (stored in `~/.openclaw/openclaw.json`). This ID is prefixed to the `user` field in outbound LLM API requests (`{instanceId}:{sessionKey}`), so multiple OpenClaw instances sharing a single LLM server maintain separate KV caches without collisions.
+- **Sender field passthrough** — Fixed `senderId`, `senderName`, `senderUsername`, and `senderE164` not being forwarded from the embedded Pi agent runner to attempt calls, ensuring channel-originated user metadata reaches the LLM request pipeline.
+
+### Modified files
+
+| File                                           | Description                                                                 |
+| ---------------------------------------------- | --------------------------------------------------------------------------- |
+| `src/config/zod-schema.ts`                     | Added `instanceId` to config schema                                         |
+| `src/config/types.openclaw.ts`                 | Added `instanceId` type definition                                          |
+| `src/config/schema.ts`                         | Added `instanceId` field help text                                          |
+| `src/agents/pi-embedded-runner/run.ts`         | Pass sender fields to `runEmbeddedAttempt()`                                |
+| `src/agents/pi-embedded-runner/run/attempt.ts` | Inject `{instanceId}:{sessionKey}` as `user` field in outbound LLM requests |
+
+### Setup
+
+```bash
+# After installing OpenClaw, set a unique instance ID:
+openclaw config set instanceId "$(uuidgen | tr '[:upper:]' '[:lower:]')"
+```
+
+---
+
 # 🦞 OpenClaw — Personal AI Assistant
 
 <p align="center">

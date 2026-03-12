@@ -523,6 +523,27 @@ export async function runEmbeddedAttempt(
         params.streamParams,
       );
 
+      // Inject `user` field into outbound requests so the LLM server can identify sessions.
+      // Format: "{instanceId}:{sessionKey}" — instanceId distinguishes OpenClaw instances
+      // sharing the same LLM server, preventing cache collisions.
+      {
+        const underlying = activeSession.agent.streamFn ?? streamSimple;
+        const instanceId = params.config?.instanceId ?? "";
+        const sessionUser = params.sessionKey ?? params.sessionId;
+        const userField = instanceId ? `${instanceId}:${sessionUser}` : sessionUser;
+        log.debug(
+          `user field for outbound request: instanceId=${instanceId} sessionKey=${params.sessionKey} sessionId=${params.sessionId} → ${userField}`,
+        );
+        activeSession.agent.streamFn = (model, context, options) =>
+          underlying(model, context, {
+            ...options,
+            onPayload: (payload: Record<string, unknown>) => {
+              payload.user = userField;
+              options?.onPayload?.(payload);
+            },
+          });
+      }
+
       if (cacheTrace) {
         cacheTrace.recordStage("session:loaded", {
           messages: activeSession.messages,
