@@ -92,6 +92,9 @@ export type OpenClawConfig = {
     };
   };
   secrets?: SecretsConfig;
+  /** Unique identifier for this OpenClaw instance. Used to prefix LLM user fields
+   * to prevent KV cache collisions when multiple instances share the same LLM server. */
+  instanceId?: string;
   skills?: SkillsConfig;
   plugins?: PluginsConfig;
   models?: ModelsConfig;
