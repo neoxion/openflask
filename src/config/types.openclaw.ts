@@ -96,6 +96,7 @@ export type OpenClawConfig = {
   plugins?: PluginsConfig;
   models?: ModelsConfig;
   nodeHost?: NodeHostConfig;
+  instanceId?: string;
   agents?: AgentsConfig;
   tools?: ToolsConfig;
   bindings?: AgentBinding[];

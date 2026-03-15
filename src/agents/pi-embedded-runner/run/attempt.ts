@@ -1938,6 +1938,30 @@ export async function runEmbeddedAttempt(
         sessionAgentId,
       );
 
+      // --- instanceId KV cache patch (mlx-soloheaven) ---
+      // Format: "{instanceId}:{sessionKey}" — instanceId distinguishes OpenClaw instances
+      // sharing the same inference server so KV caches don't collide.
+      {
+        const instanceId = params.config?.instanceId ?? "";
+        const sessionUser = params.sessionKey ?? params.sessionId ?? "";
+        const userField = instanceId ? `${instanceId}:${sessionUser}` : sessionUser;
+        log.info(
+          `user field for outbound request: instanceId=${instanceId} sessionKey=${params.sessionKey} sessionId=${params.sessionId} → ${userField}`,
+        );
+        const prevStreamFn = activeSession.agent.streamFn;
+        activeSession.agent.streamFn = (model, context, options) =>
+          prevStreamFn(model, context, {
+            ...options,
+            onPayload: (payload: unknown, payloadModel) => {
+              if (payload && typeof payload === "object") {
+                (payload as Record<string, unknown>).user = userField;
+              }
+              return options?.onPayload?.(payload, payloadModel);
+            },
+          });
+      }
+      // --- end instanceId KV cache patch ---
+
       if (cacheTrace) {
         cacheTrace.recordStage("session:loaded", {
           messages: activeSession.messages,
