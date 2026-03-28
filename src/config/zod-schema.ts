@@ -492,6 +492,7 @@ export const OpenClawSchema = z
       })
       .strict()
       .optional(),
+    instanceId: z.string().optional(),
     models: ModelsConfigSchema,
     nodeHost: NodeHostSchema,
     agents: AgentsSchema,

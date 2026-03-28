@@ -94,6 +94,8 @@ export type OpenClawConfig = {
   };
   secrets?: SecretsConfig;
   skills?: SkillsConfig;
+  /** Instance identifier for KV cache isolation on shared inference servers (mlx-soloheaven). */
+  instanceId?: string;
   plugins?: PluginsConfig;
   models?: ModelsConfig;
   nodeHost?: NodeHostConfig;
